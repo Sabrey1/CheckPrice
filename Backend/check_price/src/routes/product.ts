@@ -1,10 +1,35 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { getDB } from "../config/db";
 import { products } from "../db/schema/product";
-import type { Env } from "../types/env";
+import { requireRole, type AppEnv } from "../middleware/auth";
+import { readValidatedBody } from "../lib/validate";
 
-export const Routerproduct = new Hono<{ Bindings: Env }>();
+export const Routerproduct = new Hono<AppEnv>();
+
+// Strict schemas: unknown keys are rejected (mass assignment, B2).
+// Payloads pinned from ProductList.vue/useProduct.js: create sends
+// {name, sale_price, cost_price, description, category_id, created_at,
+//  branch_id}; update reuses the same payload minus branch_id.
+export const createProductSchema = z.strictObject({
+  name: z.string().min(1).max(200),
+  sale_price: z.string().max(50).nullable().optional(),
+  cost_price: z.string().max(50).nullable().optional(),
+  description: z.string().max(1000).nullable().optional(),
+  category_id: z.number().int(),
+  branch_id: z.number().int(),
+  created_at: z.number().optional(),
+});
+
+export const updateProductSchema = z.strictObject({
+  name: z.string().min(1).max(200).optional(),
+  sale_price: z.string().max(50).nullable().optional(),
+  cost_price: z.string().max(50).nullable().optional(),
+  description: z.string().max(1000).nullable().optional(),
+  category_id: z.number().int().optional(),
+  created_at: z.number().optional(),
+});
 
 // GET ALL
 Routerproduct.get("/", async (c) => {
@@ -103,7 +128,7 @@ Routerproduct.get("/template", (c) => {
   });
 });
 
-Routerproduct.post("/import", async (c) => {
+Routerproduct.post("/import", requireRole("admin"), async (c) => {
   try {
     const body = await c.req.parseBody();
 
@@ -241,11 +266,13 @@ Routerproduct.get("/:id", async (c) => {
 });
 
 // post 
-Routerproduct.post("/", async (c) => {
+Routerproduct.post("/", requireRole("admin"), async (c) => {
   const db = getDB(c.env.DB);
-  const body = await c.req.json();
 
-  const data = await db.insert(products).values(body).returning().all();
+  const body = await readValidatedBody(c, createProductSchema);
+  if (!body.ok) return body.response;
+
+  const data = await db.insert(products).values(body.data).returning().all();
 
   return c.json({
     success: true,
@@ -254,12 +281,19 @@ Routerproduct.post("/", async (c) => {
 });
 
 // put
-Routerproduct.put("/:id", async (c) => {
+Routerproduct.put("/:id", requireRole("admin"), async (c) => {
   const db = getDB(c.env.DB);
   const id = c.req.param("id");
-  const body = await c.req.json();
 
-  const data = await db.update(products).set(body).where(eq(products.id, Number(id))).returning().all();
+  const body = await readValidatedBody(c, updateProductSchema);
+  if (!body.ok) return body.response;
+
+  const data = await db
+    .update(products)
+    .set(body.data)
+    .where(eq(products.id, Number(id)))
+    .returning()
+    .all();
 
   return c.json({
     success: true,
@@ -268,8 +302,7 @@ Routerproduct.put("/:id", async (c) => {
 });
 
 //delete
-
-Routerproduct.delete("/:id", async (c) => {
+Routerproduct.delete("/:id", requireRole("admin"), async (c) => {
   const db = getDB(c.env.DB);
   const id = c.req.param("id");
 

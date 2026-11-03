@@ -17,7 +17,6 @@ export function useCategory() {
     const userString = localStorage.getItem('user')
 
     if (!userString) {
-      console.log('User not found')
       loading.value = false
       return
     }

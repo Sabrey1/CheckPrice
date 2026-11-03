@@ -19,9 +19,9 @@ export function useAuth() {
 
   const setUser = (user, token) => {
     localStorage.setItem('user', JSON.stringify(user))
-    localStorage.setItem('userRole', String(user.role_id))
+    localStorage.setItem('userRole', String(user.role_name ?? ''))
     if(token) localStorage.setItem('token', token)
-    userRole.value = String(user.role_id)
+    userRole.value = String(user.role_name ?? '')
   }
 
   const getUser = () => {

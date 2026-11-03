@@ -48,7 +48,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router' 
+import { useRouter, useRoute } from 'vue-router' 
 import Card from 'primevue/card'
 import InputText from 'primevue/inputtext'
 import Password from 'primevue/password'
@@ -56,7 +56,9 @@ import Button from 'primevue/button'
 
 import axios from '../../services/axios.js'
 import useAuth from '@/composable/useAuth'
+import { resolveRedirect } from '@/utils/redirect.js'
 const router = useRouter()
+const route = useRoute()
 const { setUser } = useAuth()
 const username = ref('')
 const password = ref('')
@@ -81,7 +83,7 @@ const signIn = async () => {
  
     if (response.data.success) {
       setUser(response.data.data, response.data.token)
-      await router.push('/')
+      await router.push(resolveRedirect(route.query.redirect))
     } else {
       errorMsg.value = response.data.message || 'Login failed'
     }

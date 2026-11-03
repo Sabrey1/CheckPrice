@@ -157,9 +157,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted,onBeforeUnmount  } from 'vue'
+import { ref, computed, onMounted,onBeforeUnmount  } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
+import Toast from 'primevue/toast'
 import { useDevice } from '@/hook/useDevice.js'
 
 import DataTable from 'primevue/datatable'
@@ -216,11 +217,11 @@ const menuItems = ref([])
 const selectedCategory = ref(null)
 
 
-const categoryMenuItems = ref([
+const categoryMenuItems = computed(() => [
   {
     label: 'នាំចូល CSV',
     icon: 'pi pi-upload',
-    disabled: userRole === 'admin',
+    disabled: userRole.value !== 'admin',
     command: () => {
       openImport()
     }
@@ -266,19 +267,35 @@ const handleImport = async (event) => {
     return
   }
 
-  const result = await importCategory(file)
+  try {
+    const result = await importCategory(file)
 
-  if (result?.success) {
-    alert(
-      `Import completed!\n\n` +
-      `Total: ${result.total}\n` +
-      `Inserted: ${result.inserted}\n` +
-      `Skipped: ${result.skipped}`
-    )
+    if (result?.success) {
+      toast.add({
+        severity: 'success',
+        summary: 'ជោគជ័យ',
+        detail: `Import completed! — Total: ${result.total} — Inserted: ${result.inserted} — Skipped: ${result.skipped}`,
+        life: 3000
+      })
+    } else {
+      toast.add({
+        severity: 'error',
+        summary: 'បរាជ័យ',
+        detail: 'នាំចូលទិន្នន័យមិនបានជោគជ័យ',
+        life: 4000
+      })
+    }
+  } catch (error) {
+    toast.add({
+      severity: 'error',
+      summary: 'បរាជ័យ',
+      detail: error?.response?.data?.message || 'នាំចូលទិន្នន័យមិនបានជោគជ័យ',
+      life: 4000
+    })
+  } finally {
+    // Allow selecting the same file again
+    event.target.value = ''
   }
-
-  // Allow selecting the same file again
-  event.target.value = ''
 }
 
 
@@ -328,7 +345,7 @@ const openAdd = () => {
 const openEdit = (category) => {
   editingCategory.value = category
   categoryName.value = category.name
-  description.value = category.description
+  description.value = category.description ?? ''
   visible.value = true
 }
 
@@ -353,8 +370,8 @@ const saveCategory = async () => {
 
     const categoryData = {
       category_name: categoryName.value.trim(),
-      branch_id: userRole.value === 'admin' ? null : localStorage.getItem('branch_id'),
-      description: description.value.trim()
+      branch_id: userRole.value === 'admin' ? null : JSON.parse(localStorage.getItem('user'))?.branch_id ?? null,
+      description: (description.value ?? '').trim()
     }
 
     // Update existing category

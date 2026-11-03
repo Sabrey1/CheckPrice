@@ -28,7 +28,7 @@ api.interceptors.response.use(
       localStorage.removeItem('user')
       localStorage.removeItem('userRole')
 
-      if(window.location.patname !== '/login'){
+      if(window.location.pathname !== '/login'){
         window.location.href = '/login'
       }
     }

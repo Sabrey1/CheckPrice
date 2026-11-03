@@ -1,10 +1,26 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { getDB } from "../config/db";
-import type { Env } from "../types/env";
 import { categories } from "../db/schema";
+import { requireRole, type AppEnv } from "../middleware/auth";
+import { readValidatedBody } from "../lib/validate";
 
-export const Routercategory = new Hono<{ Bindings: Env }>();
+export const Routercategory = new Hono<AppEnv>();
+
+// Strict schemas: unknown keys are rejected (mass assignment, B2).
+// Payloads pinned from useCategory.js: create {name, branch_id, description?},
+// update {name, description?} (description may be null from the edit form).
+export const createCategorySchema = z.strictObject({
+  name: z.string().min(1).max(100),
+  branch_id: z.number().int().nullable().optional(),
+  description: z.string().max(1000).nullable().optional(),
+});
+
+export const updateCategorySchema = z.strictObject({
+  name: z.string().min(1).max(100).optional(),
+  description: z.string().max(1000).nullable().optional(),
+});
  
 Routercategory.get("/", async (c) => {
   const db = getDB(c.env.DB);
@@ -98,7 +114,7 @@ Routercategory.get("/template", (c) => {
 });
 
 
-Routercategory.post("/import", async (c) => {
+Routercategory.post("/import", requireRole("admin"), async (c) => {
   try {
     const body = await c.req.parseBody();
 
@@ -234,14 +250,15 @@ Routercategory.get("/:id", async (c) => {
   });
 });
 
-Routercategory.post("/", async (c) => {
+Routercategory.post("/", requireRole("admin"), async (c) => {
   const db = getDB(c.env.DB);
 
-  const body = await c.req.json();
+  const body = await readValidatedBody(c, createCategorySchema);
+  if (!body.ok) return body.response;
 
   const data = await db
     .insert(categories)
-    .values(body)
+    .values(body.data)
     .returning()
     .all();
 
@@ -251,16 +268,17 @@ Routercategory.post("/", async (c) => {
   });
 });
 
-Routercategory.put("/:id", async (c) => {
+Routercategory.put("/:id", requireRole("admin"), async (c) => {
   const db = getDB(c.env.DB);
 
   const id = c.req.param("id");
 
-  const body = await c.req.json();
+  const body = await readValidatedBody(c, updateCategorySchema);
+  if (!body.ok) return body.response;
 
   const data = await db
     .update(categories)
-    .set(body)
+    .set(body.data)
     .where(eq(categories.id, Number(id)))
     .returning()
     .all();
@@ -271,7 +289,7 @@ Routercategory.put("/:id", async (c) => {
   });
 });
 
-Routercategory.delete("/:id", async (c) => {
+Routercategory.delete("/:id", requireRole("admin"), async (c) => {
   const db = getDB(c.env.DB);
 
   const id = c.req.param("id");

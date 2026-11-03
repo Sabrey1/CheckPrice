@@ -119,8 +119,6 @@ function getUserRole() {
   const userRoles = JSON.parse(user)
 
   userRole.value =  userRoles.role_name || ''
-
-  console.log(userRole.value)
  
   return userRole.value
 }

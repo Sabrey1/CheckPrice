@@ -1,5 +1,16 @@
 ## Rate Limiter Troubleshooting
 
+### RESOLVED 2026-11-02
+
+Login rate limiting is now KV-based (plan B below): `loginRateLimiter` counts
+attempts per IP and per username in the `IP_BAN_LIST` namespace
+(keys `rl:ip:{ip}` / `rl:user:{username}`, 5 attempts per 60s window, one
+violation tracked per window, permanent ban after 5 violations). The
+`LOGIN_RATE_LIMIT` ratelimit binding was removed from `wrangler.jsonc` and is
+no longer used by the code. `test/rate-limit.test.ts` covers the behavior;
+after deploy, `bash test_permanent_ban.sh` should now get a 429 at attempt 6.
+The API limiters (`API_*`) still use the ratelimits bindings.
+
 ### Current Situation
 
 ✅ All bindings configured correctly in Cloudflare dashboard

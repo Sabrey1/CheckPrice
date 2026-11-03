@@ -5,6 +5,18 @@ const WINDOW_SECONDS = 60;
 const MAX_VIOLATIONS = 5; // Permanent ban after 5 violations
 const VIOLATION_EXPIRY_DAYS = 7; // Reset count after 7 days of good behavior
 
+// Login limiting is KV-based (see RATE_LIMITER_TROUBLESHOOTING.md): the
+// Cloudflare `ratelimits` binding did not enforce in production, so counting
+// lives in the working IP_BAN_LIST namespace instead.
+const LOGIN_WINDOW_SECONDS = 60;
+const LOGIN_MAX_ATTEMPTS = 5;
+
+type LoginWindowEntry = {
+  count: number;
+  resetAt: number;
+  penalized: boolean;
+};
+
 function clientIp(c: Context<AppEnv>) {
   return (
     c.req.header("cf-connecting-ip") ??
@@ -87,11 +99,11 @@ export const loginRateLimiter: MiddlewareHandler<AppEnv> = async (c, next) => {
     );
   }
 
-  const limiter = c.env.LOGIN_RATE_LIMIT;
+  const banList = c.env.IP_BAN_LIST;
 
   // Fail closed: don't silently disable login protection if the binding is missing.
-  if (!limiter) {
-    console.error("LOGIN_RATE_LIMIT binding is missing");
+  if (!banList) {
+    console.error("IP_BAN_LIST binding is missing");
     return c.json({ success: false, message: "Internal server error" }, 500);
   }
 
@@ -107,18 +119,50 @@ export const loginRateLimiter: MiddlewareHandler<AppEnv> = async (c, next) => {
     // Invalid JSON: the route will reject it. The IP limit still applies.
   }
 
-  const checks = [limiter.limit({ key: `login:ip:${ip}` })];
+  const keys = [`rl:ip:${ip}`];
   if (username) {
-    checks.push(limiter.limit({ key: `login:user:${username}` }));
+    keys.push(`rl:user:${username}`);
   }
 
-  const results = await Promise.all(checks);
+  const now = Date.now();
+  const ttl = LOGIN_WINDOW_SECONDS * 2;
 
-  if (results.some((result) => !result.success)) {
-    // Track violation for this IP
-    await trackViolation(c, ip);
+  for (const key of keys) {
+    const raw = await banList.get(key);
 
-    return rateLimited(c, "Too many login attempts. Please try again later.");
+    let entry: LoginWindowEntry | null = null;
+    if (raw) {
+      try {
+        entry = JSON.parse(raw);
+      } catch {
+        entry = null;
+      }
+    }
+
+    // New window: first attempt, or the previous window has expired.
+    if (!entry || now >= entry.resetAt) {
+      const fresh: LoginWindowEntry = {
+        count: 1,
+        resetAt: now + LOGIN_WINDOW_SECONDS * 1000,
+        penalized: false,
+      };
+      await banList.put(key, JSON.stringify(fresh), { expirationTtl: ttl });
+      continue;
+    }
+
+    // Window still open.
+    if (entry.count >= LOGIN_MAX_ATTEMPTS) {
+      if (!entry.penalized) {
+        // One violation per window (matches test_permanent_ban.sh cadence).
+        entry.penalized = true;
+        await banList.put(key, JSON.stringify(entry), { expirationTtl: ttl });
+        await trackViolation(c, ip);
+      }
+      return rateLimited(c, "Too many login attempts. Please try again later.");
+    }
+
+    entry.count += 1;
+    await banList.put(key, JSON.stringify(entry), { expirationTtl: ttl });
   }
 
   await next();

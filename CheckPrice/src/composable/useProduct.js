@@ -53,7 +53,6 @@ export function useProduct() {
     const userString = localStorage.getItem('user')
 
     if (!userString) {
-      console.log('User not found')
       return null
     }
 
@@ -87,7 +86,6 @@ export function useProduct() {
     const branchId = getBranchId()
 
     if (!branchId) {
-      console.log('Branch ID not found')
       product.value = []
       return
     }

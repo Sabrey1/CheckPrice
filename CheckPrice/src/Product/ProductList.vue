@@ -276,6 +276,7 @@
     </DataTable>
 
     <ConfirmDialog />
+    <Toast />
 
     <Menu
       ref="menu"
@@ -289,10 +290,13 @@ import { ref, computed, onMounted } from 'vue'
 import axios from '../../services/axios.js'
 import Menu from 'primevue/menu'
 import ConfirmDialog from 'primevue/confirmdialog'
+import Toast from 'primevue/toast'
 import { useDevice } from '@/hook/useDevice.js'
 import { useProduct } from '@/composable/useProduct.js'
+import { useToast } from 'primevue/usetoast'
  
 const { isMobile } = useDevice()
+const toast = useToast()
 
 const {
   product,
@@ -411,7 +415,7 @@ async function getCategories() {
  
 function openImport() {
   if (userRole.value !== 'admin') {
-    alert('អ្នកគ្មានសិទ្ធិនាំចូលទំនិញ')
+    toast.add({ severity: 'warn', summary: 'Access Denied', detail: 'អ្នកគ្មានសិទ្ធិនាំចូលទំនិញ', life: 3000 })
     return
   }
 
@@ -428,21 +432,23 @@ async function handleImport(event) {
   try {
     const result = await importProduct(file)
 
-    console.log('Import result:', result)
-
     if (result?.success) {
-      alert('នាំចូលទំនិញបានជោគជ័យ')
+      toast.add({ severity: 'success', summary: 'ជោគជ័យ', detail: 'នាំចូលទំនិញបានជោគជ័យ', life: 3000 })
     } else {
-      alert(result?.message || 'នាំចូលទំនិញមិនបានជោគជ័យ')
+      toast.add({ severity: 'error', summary: 'បរាជ័យ', detail: result?.message || 'នាំចូលទំនិញមិនបានជោគជ័យ', life: 3000 })
     }
   } catch (error) {
     console.error('Import error:', error)
 
-    alert(
-      error?.response?.data?.message ||
-      error?.message ||
-      'Import failed'
-    )
+    toast.add({
+      severity: 'error',
+      summary: 'បរាជ័យ',
+      detail:
+        error?.response?.data?.message ||
+        error?.message ||
+        'Import failed',
+      life: 3000
+    })
   }
 
   event.target.value = ''
@@ -454,11 +460,15 @@ async function exportProductCsv() {
   } catch (error) {
     console.error('Export error:', error)
 
-    alert(
-      error?.response?.data?.message ||
-      error?.message ||
-      'Export failed'
-    )
+    toast.add({
+      severity: 'error',
+      summary: 'បរាជ័យ',
+      detail:
+        error?.response?.data?.message ||
+        error?.message ||
+        'Export failed',
+      life: 3000
+    })
   }
 }
 async function downloadProductCsvTemplate() {
@@ -467,22 +477,26 @@ async function downloadProductCsvTemplate() {
   } catch (error) {
     console.error('Template error:', error)
 
-    alert(
-      error?.response?.data?.message ||
-      error?.message ||
-      'Template download failed'
-    )
+    toast.add({
+      severity: 'error',
+      summary: 'បរាជ័យ',
+      detail:
+        error?.response?.data?.message ||
+        error?.message ||
+        'Template download failed',
+      life: 3000
+    })
   }
 }
 
 function checkLoginAndOpenAdd() {
   if (!checkLogin()) {
-    alert('សូម Login ជាមុនសិន')
+    toast.add({ severity: 'warn', summary: 'Warning', detail: 'សូម Login ជាមុនសិន', life: 3000 })
     return
   }
 
   if (userRole.value !== 'admin') {
-    alert('អ្នកគ្មានសិទ្ធិបន្ថែមផលិតផល')
+    toast.add({ severity: 'warn', summary: 'Access Denied', detail: 'អ្នកគ្មានសិទ្ធិបន្ថែមផលិតផល', life: 3000 })
     return
   }
 
@@ -491,12 +505,12 @@ function checkLoginAndOpenAdd() {
 
 function checkLoginAndEdit(item) {
   if (!checkLogin()) {
-    alert('សូម Login ជាមុនសិន')
+    toast.add({ severity: 'warn', summary: 'Warning', detail: 'សូម Login ជាមុនសិន', life: 3000 })
     return
   }
 
   if (userRole.value !== 'admin') {
-    alert('អ្នកគ្មានសិទ្ធិកែប្រែផលិតផល')
+    toast.add({ severity: 'warn', summary: 'Access Denied', detail: 'អ្នកគ្មានសិទ្ធិកែប្រែផលិតផល', life: 3000 })
     return
   }
   openEdit(item)
@@ -504,12 +518,12 @@ function checkLoginAndEdit(item) {
 
 function checkLoginAndDelete(item) {
   if (!checkLogin()) {
-    alert('សូម Login ជាមុនសិន')
+    toast.add({ severity: 'warn', summary: 'Warning', detail: 'សូម Login ជាមុនសិន', life: 3000 })
     return
   }
 
   if (userRole.value !== 'admin') {
-    alert('អ្នកគ្មានសិទ្ធិលុបផលិតផល')
+    toast.add({ severity: 'warn', summary: 'Access Denied', detail: 'អ្នកគ្មានសិទ្ធិលុបផលិតផល', life: 3000 })
     return
   }
 
@@ -554,7 +568,7 @@ function closeDialog() {
 
 async function saveProduct() {
   if (!productName.value.trim()) {
-    alert('សូមបញ្ចូលឈ្មោះផលិតផល')
+    toast.add({ severity: 'warn', summary: 'Warning', detail: 'សូមបញ្ចូលឈ្មោះផលិតផល', life: 3000 })
     return
   }
 
@@ -562,12 +576,12 @@ async function saveProduct() {
     productPrice.value === '' ||
     productPrice.value === null
   ) {
-    alert('សូមបញ្ចូលតម្លៃ')
+    toast.add({ severity: 'warn', summary: 'Warning', detail: 'សូមបញ្ចូលតម្លៃ', life: 3000 })
     return
   }
 
   if (!selectedCategory.value) {
-    alert('សូមជ្រើសរើសប្រភេទ')
+    toast.add({ severity: 'warn', summary: 'Warning', detail: 'សូមជ្រើសរើសប្រភេទ', life: 3000 })
     return
   }
 
@@ -602,19 +616,27 @@ async function saveProduct() {
     if (result?.success) {
       closeDialog()
     } else {
-      alert(
-        result?.message ||
-        'រក្សាទុកផលិតផលមិនបានជោគជ័យ'
-      )
+      toast.add({
+        severity: 'error',
+        summary: 'បរាជ័យ',
+        detail:
+          result?.message ||
+          'រក្សាទុកផលិតផលមិនបានជោគជ័យ',
+        life: 3000
+      })
     }
   } catch (error) {
     console.error('Save product error:', error)
 
-    alert(
-      error?.response?.data?.message ||
-      error?.message ||
-      'Save failed'
-    )
+    toast.add({
+      severity: 'error',
+      summary: 'បរាជ័យ',
+      detail:
+        error?.response?.data?.message ||
+        error?.message ||
+        'Save failed',
+      life: 3000
+    })
   } finally {
     saving.value = false
   }
@@ -637,19 +659,27 @@ async function deleteProduct(item) {
     const result = await removeProduct(item.id)
 
     if (!result?.success) {
-      alert(
-        result?.message ||
-        'លុបផលិតផលមិនបានជោគជ័យ'
-      )
+      toast.add({
+        severity: 'error',
+        summary: 'បរាជ័យ',
+        detail:
+          result?.message ||
+          'លុបផលិតផលមិនបានជោគជ័យ',
+        life: 3000
+      })
     }
   } catch (error) {
     console.error('Delete product error:', error)
 
-    alert(
-      error?.response?.data?.message ||
-      error?.message ||
-      'Delete failed'
-    )
+    toast.add({
+      severity: 'error',
+      summary: 'បរាជ័យ',
+      detail:
+        error?.response?.data?.message ||
+        error?.message ||
+        'Delete failed',
+      life: 3000
+    })
   }
 }
 

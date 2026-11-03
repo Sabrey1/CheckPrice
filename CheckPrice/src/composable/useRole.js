@@ -9,8 +9,24 @@ export function useRole(){
             role.value = res.data.data
         }
     }
+   async function deleteRole(id){
+        const res = await axios.delete('api/role/' + id)
+        if(res.data.success){
+            await getRole()
+        }
+        return res.data
+    }
+   async function updateRole(id, patch){
+        const res = await axios.put('api/role/' + id, patch)
+        if(res.data.success){
+            await getRole()
+        }
+        return res.data
+    }
     return {
         role,
-        getRole
+        getRole,
+        deleteRole,
+        updateRole
     }
 }
