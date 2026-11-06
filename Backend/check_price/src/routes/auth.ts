@@ -118,7 +118,7 @@ login.post("/", async (c) => {
       role_id: row.role_id,
       branch_id: row.branch_id,
       role_name: row.role_name,
-      exp: Math.floor(Date.now() / 1000) + 60 * 60,
+      exp: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
     }, c.env.JWT_SECRET, "HS256");
 
     const { password: _password, ...user } = row;
