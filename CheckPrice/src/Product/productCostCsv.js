@@ -33,10 +33,10 @@ export function parseProductCostCsv(text) {
   return data.map((values, index) => {
     const field = key => values[headers.indexOf(key)]
     const product_name = field('product_name')
-    const cost = Number(field('cost'))
+    const cost = field('cost')
     const creation = field('creation')
     if (values.length !== headers.length || !product_name || product_name.length > 200 ||
-        !field('cost') || !Number.isFinite(cost) || cost < 0 || cost > Number.MAX_SAFE_INTEGER) {
+        !cost) {
       throw new Error('Check the product name and cost in CSV row ' + (index + 2))
     }
     if (creation && !/^\d{4}-\d{2}-\d{2}(T.*)?$/.test(creation))

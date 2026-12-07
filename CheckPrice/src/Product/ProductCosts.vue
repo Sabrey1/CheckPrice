@@ -43,7 +43,7 @@
           <label for="cost-name">ឈ្មោះផលិតផល</label>
           <InputText id="cost-name" v-model.trim="form.product_name" maxlength="200" required />
           <label for="cost-value">ថ្លៃដើម</label>
-          <input id="cost-value" class="p-inputtext p-component" type="number" min="0" step="any" required v-model.number="form.cost" />
+          <InputText id="cost-value" v-model.trim="form.cost" required />
         </template>
         <p v-if="formError" role="alert">{{ formError }}</p>
         <div class="flex gap-2 justify-content-end">

@@ -9,7 +9,7 @@ import { requireRole, type AppEnv } from "../middleware/auth";
 export const productCostRoutes = new Hono<AppEnv>();
 const fields = z.strictObject({
   product_name: z.string().trim().min(1).max(200),
-  cost: z.number().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  cost: z.union([z.string().trim().min(1), z.number().nonnegative().max(Number.MAX_SAFE_INTEGER).transform(String)]),
 });
 const importRow = fields.extend({ creation: z.iso.datetime({ offset: true }).optional() });
 
