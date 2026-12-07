@@ -73,6 +73,10 @@
       </ul>
 
       <div class="p-2 border-top-1 border-700">
+        <RouterLink to="/profile" class="flex align-items-center p-3 border-round hover:surface-700 text-white no-underline">
+          <i class="pi pi-user mr-3" aria-hidden="true"></i>
+          <span>ប្រូហ្វាល់</span>
+        </RouterLink>
         <RouterLink
           to="/login"
             @click="logout"

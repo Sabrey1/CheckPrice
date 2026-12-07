@@ -24,6 +24,12 @@ const routes = [
     meta: { hideSidebar: true }
   },
   {
+    path: '/profile',
+    name: 'Profile',
+    component: () => import('@/User/Profile.vue'),
+    meta: { title: 'ប្រូហ្វាល់' }
+  },
+  {
     path: '/category',
     name: 'CategoryList',
     component: CategoryList,

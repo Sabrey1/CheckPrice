@@ -3,6 +3,7 @@
     <div class="flex align-items-center md:flex-wrap gap-2 mb-3">
       <InputText v-model="search" type="search" aria-label="ស្វែងរកតាមឈ្មោះផលិតផល"
         placeholder="ស្វែងរកតាមឈ្មោះផលិតផល" class="flex-1 min-w-0 md:flex-none md:w-20rem" />
+      <Button label="គណនា" icon="pi pi-calculator" :disabled="!loaded || busy" @click="calculatorOpen = true" />
       <template v-if="isMobile">
         <Button icon="pi pi-ellipsis-v" class="flex-shrink-0" text rounded aria-label="សកម្មភាពថ្លៃដើមផលិតផល"
           aria-haspopup="menu" aria-controls="product-cost-actions" @click="toolbarMenu.toggle($event)" />
@@ -31,6 +32,7 @@
         </template>
       </Column>
     </DataTable>
+    <CostCalculator v-if="calculatorOpen" :products="rows" @close="calculatorOpen = false" />
     <Dialog v-model:visible="visible" modal :header="titles[mode]" :closable="!busy" :closeOnEscape="!busy" style="width: 26rem">
       <div v-if="mode === 'view'">
         <p><strong>ឈ្មោះផលិតផល</strong> {{ form.product_name }}</p>
@@ -60,6 +62,7 @@ import { computed, onMounted, ref } from 'vue'
 import Menu from 'primevue/menu'
 import api from '../../services/axios.js'
 import RowActions from '@/Layouts/RowActions.vue'
+import CostCalculator from './CostCalculator.vue'
 import { useDevice } from '@/hook/useDevice.js'
 import { parseProductCostCsv, productCostCsv } from './productCostCsv.js'
 
@@ -75,6 +78,7 @@ const filteredRows = computed(() => {
 })
 const busy = ref(false)
 const loaded = ref(false)
+const calculatorOpen = ref(false)
 const visible = ref(false)
 const form = ref({})
 const mode = ref('view')
