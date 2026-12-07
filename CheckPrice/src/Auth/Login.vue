@@ -109,7 +109,8 @@ const signIn = async () => {
 }
 
 .login-card {
-  width: 360px;
+  box-sizing: border-box;
+  width: min(360px, calc(100% - 2rem));
   padding: 1rem;
 }
 

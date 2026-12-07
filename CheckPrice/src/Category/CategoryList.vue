@@ -157,7 +157,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted,onBeforeUnmount  } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import Toast from 'primevue/toast'
@@ -247,14 +247,10 @@ const toggleCategoryMenu = (event) => {
 }
 
 onMounted(async () => {
-  window.addEventListener('resize', isMobile)
   await getUserRole()
   await getCategory() 
 })
 
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', isMobile)
-})
 
 const openImport = () => {
   fileInput.value?.click()

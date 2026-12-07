@@ -1,11 +1,13 @@
 <template>
   <div>
+    <slot name="trigger" :open="open">
     <Button
       icon="pi pi-eye"
       label="មើល"
       class="p-button-secondary"
-      @click="visible = true"
+      @click="open"
     />
+    </slot>
     <Dialog
       v-model:visible="visible"
       header="ព័ត៌មាន"
@@ -13,9 +15,9 @@
       :style="{ width: '400px' }"
     >
       <div v-if="role" class="flex flex-column gap-2">
-        <div v-for="[key, value] in entries" :key="key" class="flex gap-2">
+        <div v-for="[key, value] in entries" :key="key" class="flex gap-2" :class="{ 'flex-column': key === stackedField }">
           <strong class="shrink-0">{{ labelFor(key) }}:</strong>
-          <span>{{ display(value) }}</span>
+          <div class="min-w-0"><slot :name="key" :value="value">{{ display(value) }}</slot></div>
         </div>
       </div>
     </Dialog>
@@ -28,6 +30,7 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 
 const props = defineProps({
+  stackedField: String,
   role: {
     type: Object,
     default: null
@@ -35,10 +38,12 @@ const props = defineProps({
 })
 
 const visible = ref(false)
+const open = () => { visible.value = true }
 
 const LABELS = {
   id: 'ID',
   name: 'ឈ្មោះ',
+  description: 'ការពិពណ៌នា',
   username: 'ឈ្មោះអ្នកប្រើ',
   full_name: 'ឈ្មោះពេញ',
   phone: 'លេខទូរស័ព្ទ',

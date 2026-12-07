@@ -1,6 +1,6 @@
 <template>
     <div class="w-full"> 
-        <DataTable :value="user"  >
+        <DataTable class="responsive-records" :value="user"  >
             <Column header="ល.រ">
                 <template #body="slotProps">
                     {{ slotProps.index + 1 }}
@@ -8,25 +8,18 @@
             </Column>
             <Column field="username" header="ឈ្មោះ" /> 
             <Column field="phone" header="លេខទូរស័ព្ទ" /> 
-            <Column field="email" header="អ៊ីមែល" /> 
-            <Column header="Action" >
+            <Column v-if="!isMobile" field="email" header="អ៊ីមែល" />
+            <Column headerClass="record-actions" bodyClass="record-actions" :header="isMobile ? undefined : 'សកម្មភាព'">
                 <template #body="slotProps">
                     <div class="flex gap-2 items-center justify-content-end">
-                        <RoleView :role="slotProps.data" />
-                        <Button
-                            icon="pi pi-pencil"
-                            label="កែប្រែ"
-                            class="p-button-primary"
-                            :disabled="userRole !== 'admin'"
-                            @click="checkLoginAndEdit(slotProps.data)"
-                        />
-                        <Button
-                            icon="pi pi-trash"
-                            label="លុប"
-                            class="p-button-danger"
-                            :disabled="userRole !== 'admin'"
-                            @click="checkLoginAndDelete(slotProps.data)"
-                        />
+                        <RoleView :role="slotProps.data">
+                          <template #trigger="{ open }">
+                            <RowActions :can-manage="userRole === 'admin'"
+                              @view="open" @edit="checkLoginAndEdit(slotProps.data)" @delete="checkLoginAndDelete(slotProps.data)" />
+                          </template>
+                            <template #role_id="{ value }">{{ role.find(item => item.id === value)?.name ?? '-' }}</template>
+                            <template #branch_id="{ value }">{{ branch.find(item => item.id === value)?.name ?? '-' }}</template>
+                        </RoleView>
                     </div>
                 </template>
             </Column>
@@ -108,8 +101,10 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useUser } from '@/composable/useUser.js'
+import { useDevice } from '@/hook/useDevice.js'
 import { useRole } from '@/composable/useRole.js'
 import { useBranch } from '@/composable/useBranch.js'
+import RowActions from '@/Layouts/RowActions.vue'
 import RoleView from '@/Role/RoleView.vue'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
@@ -122,6 +117,7 @@ import Select from 'primevue/select'
 import Button from 'primevue/button'
 
 const { getUser, user, deleteUser, updateUser } = useUser()
+const { isMobile } = useDevice()
 const { role, getRole } = useRole()
 const { branch, getBranch } = useBranch()
 const confirm = useConfirm()

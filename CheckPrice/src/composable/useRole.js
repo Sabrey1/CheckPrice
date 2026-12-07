@@ -4,7 +4,8 @@ const role = ref([])
 
 export function useRole(){
    async function getRole(){
-        const res = await axios.get('api/role')
+        const user = JSON.parse(localStorage.getItem('user') || 'null')
+        const res = await axios.get('api/role', { params: { branch_id: user?.branch_id } })
         if(res.data.success){
             role.value = res.data.data
         }

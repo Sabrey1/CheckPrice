@@ -42,6 +42,18 @@ const routes = [
     meta: { title: 'អ្នកប្រើប្រាស់' }
   },
   {
+    path: '/product-cost',
+    name: 'ProductCosts',
+    component: () => import('@/Product/ProductCosts.vue'),
+    meta: { title: 'ថ្លៃដើមផលិតផល' }
+  },
+  {
+    path: '/customer',
+    name: 'CustomerList',
+    component: () => import('@/Customer/CustomerList.vue'),
+    meta: { title: 'អតិថិជន' }
+  },
+  {
     path: '/branch',
     name: 'BranchList',
     component: BranchList,

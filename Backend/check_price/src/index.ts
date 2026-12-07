@@ -7,6 +7,8 @@ import { login } from './routes/auth'
 import { Routercategory } from './routes/category'
 import { Routerproduct } from './routes/product'
 import { Routerbranch } from './routes/branch'
+import { customerRoutes } from './routes/customer'
+import { productCostRoutes } from './routes/product_cost'
 import { RouterRole } from './routes/role'
 import { RouterUser } from './routes/users'
 
@@ -51,6 +53,8 @@ app.route('/api/login', login)
 app.route('/api/category', Routercategory)
 app.route('/api/product', Routerproduct)
 app.route('/api/branch', Routerbranch)
+app.route('/api/customer', customerRoutes)
+app.route('/api/product-cost', productCostRoutes)
 app.route('/api/role', RouterRole)
 app.route('/api/user', RouterUser)
 

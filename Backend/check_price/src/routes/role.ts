@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { eq } from "drizzle-orm";
+import { eq, isNull, or } from "drizzle-orm";
 import { getDB } from "../config/db";
 import { roles } from "../db/schema/role";
 import { requireRole, type AppEnv } from "../middleware/auth";
@@ -23,7 +23,14 @@ export const updateRoleSchema = z.strictObject({
 RouterRole.get("/", async (c) => {
   const db = getDB(c.env.DB);
 
-  const data = await db.select().from(roles).all();
+  const branch = c.get("user").branch_id;
+  const requestedBranch = c.req.query("branch_id");
+  if (!Number.isSafeInteger(branch) || branch < 1 ||
+      (requestedBranch !== undefined && requestedBranch !== String(branch))) {
+    return c.json({ success: false, message: "Branch access denied" }, 403);
+  }
+  const data = await db.select().from(roles)
+    .where(or(eq(roles.branch_id, branch), isNull(roles.branch_id))).all();
 
   return c.json({
     success: true,

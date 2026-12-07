@@ -2,6 +2,8 @@
   <div class="flex h-screen">
     <div
       v-if="showSidebar"
+      id="app-navigation"
+      :inert="!visible"
       class="surface-900 text-white h-full fixed top-0 left-0 sidebar flex flex-column"
       :style="{ width: visible ? '16rem' : '0', backgroundColor: '#1f2937' }"
     >
@@ -56,6 +58,18 @@
             <span>សាខា</span>
           </RouterLink>
         </li>
+        <li>
+          <RouterLink to="/product-cost" class="flex align-items-center p-3 border-round hover:surface-700 text-white no-underline">
+            <i class="pi pi-tag mr-3"></i>
+            <span>ថ្លៃដើមផលិតផល</span>
+          </RouterLink>
+        </li>
+        <li>
+          <RouterLink to="/customer" class="flex align-items-center p-3 border-round hover:surface-700 text-white no-underline">
+            <i class="pi pi-users mr-3"></i>
+            <span>អតិថិជន</span>
+          </RouterLink>
+        </li>
       </ul>
 
       <div class="p-2 border-top-1 border-700">
@@ -70,14 +84,15 @@
       </div>
     </div>
 
+    <button v-if="showSidebar && visible && isMobile" class="nav-backdrop" aria-label="Close navigation" @click="toggle" />
     <div
       class="flex-1 min-h-screen content"
-      :style="{ marginLeft: showSidebar && visible ? '16rem' : '0' }"
+      :style="{ marginLeft: showSidebar && visible && !isMobile ? '16rem' : '0' }"
     >
 
       <div v-if="showSidebar" class="top-bar surface-0 p-2 shadow-1 flex align-items-center justify-content-between">
         <div class="flex align-items-center">
-          <Button icon="pi pi-bars" class="p-button-text" @click="toggle" />
+          <Button icon="pi pi-bars" aria-label="Toggle navigation" aria-controls="app-navigation" :aria-expanded="visible" class="p-button-text" @click="toggle" />
           <span class="ml-2 font-bold text-2xl">{{ pageTitle }}</span>
         </div>
          <div>
@@ -85,8 +100,7 @@
          </div>
       </div>
 
-      <div class=" pt-16 overflow-auto h-[calc(100vh-64px)]">
-      <!-- <div> -->
+      <div>
         <router-view />
       </div>
     </div>
@@ -95,7 +109,8 @@
 
 <script setup>
 import  { useAuth } from '@/composable/useAuth'
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useDevice } from '@/hook/useDevice'
 import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 
@@ -105,6 +120,10 @@ const router = useRouter()
 const { logout: clearSession } = useAuth()
 
 const visible = ref(false)
+const { isMobile } = useDevice()
+watch(() => route.fullPath, () => {
+  if (isMobile.value) visible.value = false
+})
 const isLoggedIn = ref(false)
 
 const userRole = ref('')
@@ -162,6 +181,8 @@ window.addEventListener('storage', checkLogin)
 
 <style scoped>
 .sidebar {
+  z-index: 22;
+  max-width: 85vw;
   overflow: hidden;
   transition: width 0.3s ease;
   background-color: #1f2937 !important;
@@ -181,7 +202,15 @@ window.addEventListener('storage', checkLogin)
 }
 
 .content {
+  min-width: 0;
   transition: margin-left 0.3s ease;
+}
+.nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  border: 0;
+  background: rgb(0 0 0 / 45%);
 }
 
 /* Top Bar Fixed */

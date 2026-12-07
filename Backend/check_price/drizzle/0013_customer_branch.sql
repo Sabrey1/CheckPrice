@@ -1,0 +1,1 @@
+ALTER TABLE customers ADD COLUMN branch_id INTEGER REFERENCES branchs(id) ON DELETE SET NULL;

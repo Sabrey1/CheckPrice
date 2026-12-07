@@ -1,6 +1,6 @@
 <template>
     <div class="w-full">
-        <DataTable :value="role" stripedRows :loading="loading" >
+        <DataTable class="responsive-records" :value="role" stripedRows :loading="loading" >
             <Column header="ល.រ">
                 <template #body="slotProps">
                     {{ slotProps.index + 1 }}
@@ -8,24 +8,15 @@
             </Column>
             <Column field="name" header="ឈ្មោះ" /> 
              
-            <Column  >
+            <Column headerClass="record-actions" bodyClass="record-actions" header="សកម្មភាព">
                 <template #body="slotProps">
                     <div class="flex gap-2 items-center justify-content-end">
-                        <RoleView :role="slotProps.data" />
-                        <Button
-                            icon="pi pi-pencil"
-                            label="កែប្រែ"
-                            class="p-button-primary"
-                            :disabled="userRole !== 'admin'"
-                            @click="checkLoginAndEdit(slotProps.data)"
-                        />
-                        <Button
-                            icon="pi pi-trash"
-                            label="លុប"
-                            class="p-button-danger"
-                            :disabled="userRole !== 'admin'"
-                            @click="checkLoginAndDelete(slotProps.data)"
-                        />
+                        <RoleView :role="slotProps.data">
+                          <template #trigger="{ open }">
+                            <RowActions :can-manage="userRole === 'admin'"
+                              @view="open" @edit="checkLoginAndEdit(slotProps.data)" @delete="checkLoginAndDelete(slotProps.data)" />
+                          </template>
+                        </RoleView>
                     </div>
                 </template>
             </Column>
@@ -62,6 +53,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRole } from '@/composable/useRole.js'
+import RowActions from '@/Layouts/RowActions.vue'
 import RoleView from '@/Role/RoleView.vue'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'

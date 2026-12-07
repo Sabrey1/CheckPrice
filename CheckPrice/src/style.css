@@ -18,6 +18,34 @@ body{
   padding: 0;
 }
 
+.p-dialog {
+  max-width: calc(100vw - 1.5rem);
+}
+
+.responsive-records .record-actions > .flex,
+.responsive-records .record-actions .p-datatable-column-header-content {
+  justify-content: flex-end;
+}
+
+@media (max-width: 767px) {
+  .p-toast {
+    max-width: calc(100vw - 2rem);
+  }
+
+  .responsive-records .p-datatable-table-container {
+    overflow-x: auto;
+  }
+
+  .responsive-records th,
+  .responsive-records td {
+    padding: .5rem;
+  }
+
+  .responsive-records .record-actions .p-button {
+    min-height: 44px;
+  }
+}
+
 @media (prefers-color-scheme: light) {
   :root {
     color: #213547;
